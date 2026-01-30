@@ -1,0 +1,52 @@
+{
+  "balance": 10.50,
+  "currency": "USD",
+  "lastUpdated": "2026-01-30T18:39:00Z",
+  "platform": "betplay.io",
+  
+  "session": {
+    "active": false,
+    "startBalance": null,
+    "currentBalance": null,
+    "profit": null
+  },
+
+  "recentPlays": [
+    {
+      "game": "dice",
+      "bet": 0.25,
+      "result": "win",
+      "payout": 0.50,
+      "timestamp": "2026-01-30T05:30:00Z"
+    }
+  ],
+
+  "allTimeStats": {
+    "totalBets": 127,
+    "wins": 58,
+    "losses": 69,
+    "winRate": 0.457,
+    "totalWagered": 47.25,
+    "totalPayout": 44.80,
+    "netProfit": -2.45,
+    "biggestWin": 5.20,
+    "biggestLoss": 3.00,
+    "longestWinStreak": 5,
+    "longestLossStreak": 7
+  },
+
+  "milestones": {
+    "startingBalance": 25.00,
+    "allTimeHigh": 32.50,
+    "allTimeLow": 4.20,
+    "goal": 100.00
+  },
+
+  "character": {
+    "name": "Wade Wagmi",
+    "age": 21,
+    "status": "UNEMPLOYED / DEGEN",
+    "twitter": "@WadeWAGMI",
+    "face": "[◉_◉]"
+  }
+}
