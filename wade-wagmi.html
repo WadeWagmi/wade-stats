@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wade Wagmi - Live Stats</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #050508;
+      background-image: 
+        radial-gradient(ellipse at 10% 90%, rgba(0, 255, 136, 0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 10%, rgba(255, 0, 100, 0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(120, 0, 255, 0.05) 0%, transparent 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .glitch-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 255, 136, 0.03);
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.1s;
+    }
+
+    .glitch-overlay.active {
+      opacity: 1;
+      animation: glitchFlash 0.15s ease;
+    }
+
+    @keyframes glitchFlash {
+      0%, 100% { opacity: 0; transform: translateX(0) skewX(0); }
+      20% { opacity: 1; transform: translateX(-5px) skewX(-2deg); }
+      40% { opacity: 0.5; transform: translateX(5px) skewX(2deg); }
+      60% { opacity: 1; transform: translateX(-3px) skewX(-1deg); }
+      80% { opacity: 0.5; transform: translateX(3px) skewX(1deg); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .avatar {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 48px;
+      color: #00ff88;
+      margin-bottom: 10px;
+      animation: avatarPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes avatarPulse {
+      0%, 100% { opacity: 1; text-shadow: 0 0 20px rgba(0, 255, 136, 0.5); }
+      50% { opacity: 0.8; text-shadow: 0 0 40px rgba(0, 255, 136, 0.8); }
+    }
+
+    .name {
+      font-family: 'Orbitron', monospace;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 4px;
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.5), 2px 2px 0 #ff0055;
+    }
+
+    .meta {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #666;
+      margin-top: 5px;
+      letter-spacing: 2px;
+    }
+
+    .twitter-link {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: #00ff88;
+      text-decoration: none;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    .twitter-link:hover {
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+    }
+
+    /* Main Balance */
+    .balance-box {
+      background: linear-gradient(145deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 255, 136, 0.02) 100%);
+      border: 2px solid #00ff88;
+      padding: 25px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .balance-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.1), transparent);
+      animation: balanceSweep 3s ease-in-out infinite;
+    }
+
+    @keyframes balanceSweep {
+      0% { left: -100%; }
+      50%, 100% { left: 100%; }
+    }
+
+    .balance-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: #00ff88;
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+    }
+
+    .balance-amount {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 36px;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+    }
+
+    .balance-amount.negative {
+      color: #ff0055;
+      text-shadow: 0 0 30px rgba(255, 0, 85, 0.5);
+    }
+
+    .last-updated {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: #444;
+      margin-top: 10px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      padding: 15px;
+      text-align: center;
+    }
+
+    .stat-card.red-border {
+      border-color: rgba(255, 0, 85, 0.3);
+    }
+
+    .stat-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      color: #555;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 20px;
+      color: #00ff88;
+    }
+
+    .stat-value.red {
+      color: #ff0055;
+    }
+
+    .stat-value.yellow {
+      color: #ffcc00;
+    }
+
+    /* Progress Bars */
+    .progress-section {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .progress-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: #00ff88;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .progress-item {
+      margin-bottom: 12px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .progress-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: #666;
+    }
+
+    .progress-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: #00ff88;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #1a1a25;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00ff88, #00cc6a);
+      transition: width 0.5s ease;
+    }
+
+    .progress-fill.red {
+      background: linear-gradient(90deg, #ff0055, #cc0044);
+    }
+
+    /* Recent Plays */
+    .recent-plays {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .recent-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: #00ff88;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .play-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+    }
+
+    .play-item:last-child {
+      border-bottom: none;
+    }
+
+    .play-game {
+      color: #888;
+      text-transform: uppercase;
+    }
+
+    .play-bet {
+      color: #666;
+    }
+
+    .play-result {
+      padding: 2px 8px;
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .play-result.win {
+      background: rgba(0, 255, 136, 0.2);
+      color: #00ff88;
+    }
+
+    .play-result.loss {
+      background: rgba(255, 0, 85, 0.2);
+      color: #ff0055;
+    }
+
+    /* Milestones */
+    .milestones {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(120, 0, 255, 0.3);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .milestones-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: #aa55ff;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .milestone-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+    }
+
+    .milestone-label {
+      color: #555;
+    }
+
+    .milestone-value {
+      color: #aa55ff;
+    }
+
+    .milestone-value.green {
+      color: #00ff88;
+    }
+
+    .milestone-value.red {
+      color: #ff0055;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .quote {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-style: italic;
+      color: #ff0055;
+      margin-bottom: 15px;
+    }
+
+    .platform {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: #333;
+    }
+
+    /* Loading State */
+    .loading {
+      text-align: center;
+      padding: 50px;
+    }
+
+    .loading-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: #00ff88;
+      animation: loadingBlink 1s step-end infinite;
+    }
+
+    @keyframes loadingBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Session Active Indicator */
+    .session-active {
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid #00ff88;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 20px;
+      animation: sessionPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes sessionPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+      50% { box-shadow: 0 0 25px rgba(0, 255, 136, 0.6); }
+    }
+
+    .session-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      color: #00ff88;
+      letter-spacing: 3px;
+    }
+
+    .session-profit {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .session-profit.positive {
+      color: #00ff88;
+    }
+
+    .session-profit.negative {
+      color: #ff0055;
+    }
+
+    /* Responsive */
+    @media (max-width: 500px) {
+      .name {
+        font-size: 22px;
+        letter-spacing: 2px;
+      }
+
+      .balance-amount {
+        font-size: 28px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .avatar {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glitch-overlay" id="glitchOverlay"></div>
+
+  <div class="container" id="mainContent">
+    <div class="loading">
+      <span class="loading-text">CONNECTING TO WADE'S TERMINAL...</span>
+    </div>
+  </div>
+
+  <script>
+    const STATS_URL = 'https://raw.githubusercontent.com/WadeWagmi/wade-stats/main/wade-stats.json';
+
+    // Random glitch effect
+    setInterval(() => {
+      if (Math.random() > 0.85) {
+        const overlay = document.getElementById('glitchOverlay');
+        overlay.classList.add('active');
+        setTimeout(() => overlay.classList.remove('active'), 150);
+      }
+    }, 2000);
+
+    async function fetchStats() {
+      try {
+        const response = await fetch(STATS_URL + '?t=' + Date.now()); // Cache bust
+        const data = await response.json();
+        renderStats(data);
+      } catch (error) {
+        console.error('Failed to fetch stats:', error);
+        document.getElementById('mainContent').innerHTML = `
+          <div class="loading">
+            <span class="loading-text">ERROR: TERMINAL OFFLINE</span>
+          </div>
+        `;
+      }
+    }
+
+    function formatTime(isoString) {
+      const date = new Date(isoString);
+      return date.toLocaleString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: false 
+      });
+    }
+
+    function renderStats(data) {
+      const container = document.getElementById('mainContent');
+      const stats = data.allTimeStats || {};
+      const milestones = data.milestones || {};
+      const session = data.session || {};
+      const character = data.character || {};
+      const recentPlays = data.recentPlays || [];
+
+      const winRate = stats.winRate ? (stats.winRate * 100).toFixed(1) : '0';
+      const goalProgress = milestones.goal ? ((data.balance / milestones.goal) * 100).toFixed(1) : 0;
+
+      let sessionHTML = '';
+      if (session.active) {
+        const profit = session.currentBalance - session.startBalance;
+        const profitClass = profit >= 0 ? 'positive' : 'negative';
+        const profitSign = profit >= 0 ? '+' : '';
+        sessionHTML = `
+          <div class="session-active">
+            <div class="session-label">◉ LIVE SESSION ◉</div>
+            <div class="session-profit ${profitClass}">${profitSign}$${profit.toFixed(2)}</div>
+          </div>
+        `;
+      }
+
+      let recentPlaysHTML = recentPlays.slice(0, 5).map(play => `
+        <div class="play-item">
+          <span class="play-game">${play.game}</span>
+          <span class="play-bet">$${play.bet.toFixed(2)}</span>
+          <span class="play-result ${play.result}">${play.result.toUpperCase()}</span>
+        </div>
+      `).join('');
+
+      if (recentPlays.length === 0) {
+        recentPlaysHTML = '<div class="play-item"><span class="play-game" style="color:#444">NO RECENT PLAYS</span></div>';
+      }
+
+      container.innerHTML = `
+        <div class="header">
+          <div class="avatar">${character.face || '[◉_◉]'}</div>
+          <div class="name">${character.name || 'WADE WAGMI'}</div>
+          <div class="meta">AGE: ${character.age || 21} | ${character.status || 'UNEMPLOYED / DEGEN'}</div>
+          <a href="https://twitter.com/${(character.twitter || '@WadeWAGMI').replace('@', '')}" target="_blank" class="twitter-link">${character.twitter || '@WadeWAGMI'}</a>
+        </div>
+
+        ${sessionHTML}
+
+        <div class="balance-box">
+          <div class="balance-label">◈ CURRENT BALANCE ◈</div>
+          <div class="balance-amount ${data.balance < 0 ? 'negative' : ''}">$${(data.balance || 0).toFixed(2)}</div>
+          <div class="last-updated">Last updated: ${formatTime(data.lastUpdated)}</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">TOTAL BETS</div>
+            <div class="stat-value">${stats.totalBets || 0}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">WIN RATE</div>
+            <div class="stat-value ${parseFloat(winRate) < 50 ? 'red' : ''}">${winRate}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">BIGGEST WIN</div>
+            <div class="stat-value">$${(stats.biggestWin || 0).toFixed(2)}</div>
+          </div>
+          <div class="stat-card red-border">
+            <div class="stat-label">BIGGEST LOSS</div>
+            <div class="stat-value red">$${(stats.biggestLoss || 0).toFixed(2)}</div>
+          </div>
+        </div>
+
+        <div class="progress-section">
+          <div class="progress-title">◈ THE GRIND ◈</div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-label">WIN/LOSS</span>
+              <span class="progress-value">${stats.wins || 0}W - ${stats.losses || 0}L</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width: ${winRate}%"></div>
+            </div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-header">
+              <span class="progress-label">GOAL PROGRESS</span>
+              <span class="progress-value">$${(data.balance || 0).toFixed(2)} / $${milestones.goal || 100}</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill ${goalProgress < 20 ? 'red' : ''}" style="width: ${Math.min(goalProgress, 100)}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recent-plays">
+          <div class="recent-title">◈ RECENT PLAYS ◈</div>
+          ${recentPlaysHTML}
+        </div>
+
+        <div class="milestones">
+          <div class="milestones-title">◈ MILESTONES ◈</div>
+          <div class="milestone-row">
+            <span class="milestone-label">Starting Balance</span>
+            <span class="milestone-value">$${(milestones.startingBalance || 0).toFixed(2)}</span>
+          </div>
+          <div class="milestone-row">
+            <span class="milestone-label">All-Time High</span>
+            <span class="milestone-value green">$${(milestones.allTimeHigh || 0).toFixed(2)}</span>
+          </div>
+          <div class="milestone-row">
+            <span class="milestone-label">All-Time Low</span>
+            <span class="milestone-value red">$${(milestones.allTimeLow || 0).toFixed(2)}</span>
+          </div>
+          <div class="milestone-row">
+            <span class="milestone-label">Net P/L</span>
+            <span class="milestone-value ${(stats.netProfit || 0) >= 0 ? 'green' : 'red'}">${(stats.netProfit || 0) >= 0 ? '+' : ''}$${(stats.netProfit || 0).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div class="quote">"One more spin. That's all I need. Just one..."</div>
+          <div class="platform">Live stats from ${data.platform || 'betplay.io'}</div>
+        </div>
+      `;
+    }
+
+    // Initial fetch
+    fetchStats();
+
+    // Auto-refresh every 30 seconds
+    setInterval(fetchStats, 30000);
+  </script>
+</body>
+</html>
